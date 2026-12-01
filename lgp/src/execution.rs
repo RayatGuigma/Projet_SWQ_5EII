@@ -52,19 +52,16 @@ fn get_operand(operand: Operand, registre: &[f32; 4], inputs: &[f32; 4]) -> f32 
 ///
 ///
 
-pub fn execute_programme_64b(instructions: &Vec<Instruction>, registre: &mut [f32; 4], inputs: &[f32; 4]) -> [f32; NB_INSTRUCTION] {
+pub fn execute_programme_64b(instructions: &Vec<Instruction>, registre: &mut [f32; 4], inputs: &[f32; 4]) -> [f32; 4] {
     //let nb_instruction = NB_INSTRUCTION as usize ;
-    let mut result: [f32; 5] = [0.0; 5];
+    let mut result :f32;
 
     for i in 0..NB_INSTRUCTION {
         let a = get_operand(instructions[i].operande1, registre, inputs);
         let b = get_operand(instructions[i].operande2, registre, inputs);
         let index_ouput = instructions[i].output.index_registre();
 
-        println!("Avant instruction {}", i);
-        println!("Registres : {:?}", registre);
-
-        result[i] = match instructions[i].opcode {
+        result = match instructions[i].opcode {
             Opcode::Add => a + b,
             Opcode::Sub => a - b,
             Opcode::Mul => a * b,
@@ -74,15 +71,11 @@ pub fn execute_programme_64b(instructions: &Vec<Instruction>, registre: &mut [f3
             Opcode::Max => a.max(b),
             Opcode::Min => a.min(b),
         };
-        registre[index_ouput] = result[i];
-        //instructions[i].output = result[i
-        //mettre a jour le registre ?
-
-        println!("Résultat : {}", result[i]);
-        println!("Après instruction {}", i);
-        println!("Registres : {:?}", registre);
+        registre[index_ouput] = result;
+         
     }
-    result
+   let output = registre.clone();
+   output
 }
 
 #[cfg(test)]
