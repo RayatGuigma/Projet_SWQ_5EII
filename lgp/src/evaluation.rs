@@ -46,11 +46,11 @@ mod tests {
         let mut cartpole = CartPole::default(); // env cartpole
 
         let program: u64 = 0;
-        let score = evaluate_episode(program, &mut cartpole, 500);
+        let score = evaluate_episode(program, &mut cartpole);
         println!("Score obtenu : {}", score);
 
         let program: u64 = 0b1100110010000110001110011101110101100010100100000011001101001111;
-        let score = evaluate_episode(program, &mut cartpole, 500);
+        let score = evaluate_episode(program, &mut cartpole);
         println!("Score obtenu : {}", score);
     }
 }
