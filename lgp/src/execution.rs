@@ -54,7 +54,7 @@ fn get_operand(operand: Operand, registre: &[f32; 4], inputs: &[f32; 4]) -> f32 
 
 pub fn execute_programme_64b(instructions: &Vec<Instruction>, registre: &mut [f32; 4], inputs: &[f32; 4]) -> [f32; 4] {
     //let nb_instruction = NB_INSTRUCTION as usize ;
-    let mut result :f32;
+    let mut result: f32;
 
     for i in 0..NB_INSTRUCTION {
         let a = get_operand(instructions[i].operande1, registre, inputs);
@@ -72,10 +72,9 @@ pub fn execute_programme_64b(instructions: &Vec<Instruction>, registre: &mut [f3
             Opcode::Min => a.min(b),
         };
         registre[index_ouput] = result;
-         
     }
-   let output = registre.clone();
-   output
+    let output = registre.clone();
+    output
 }
 
 #[cfg(test)]
@@ -104,33 +103,26 @@ mod tests {
         let bits: u64 = 0b1100110010000110001110011101110101100010100100000011001101001111;
         // R1 = add (R0+I3), R3 = lN (R1 R2), R2 = EXP (I1 I2), R0 = MUL (I0 R2) , R1 = DIV (I1 R3)
         // 0 -   1 -    2 -   3
-        let registre_initial: [f32; 4] = [12.0, 16.5, 8.02, 13.9];
-        let mut registre = registre_initial;
+        let mut registre  = [12.0, 16.5, 8.02, 13.9];
+        
         let inputs: [f32; 4] = [9.8, 12.5, 53.0, 11.2];
 
+          let r1 = inputs[1] / registre[3];//R1 = DIV (I1 R3)
+           let r0 = inputs[0] * registre[2]; //R0 = MUL (I0 R2)
+           let r2 = inputs[1].exp(); //R2 = EXP (I1 I2)
+           let r3 = r1.ln();  // R3 = lN (R1 R2)
+           let r1_= r0 + inputs[3]; // R1 = add (R0+I3)
+
         let instructions = decode_instruction_64b(bits);
-        let result: [f32; NB_INSTRUCTION] = execute_programme_64b(&instructions, &mut registre, &inputs);
+        let result: [f32; 4] = execute_programme_64b(&instructions, &mut registre, &inputs);
 
         //test non fnctionnel car je fais des egalité avec des val éronnées
+     
+        assert_eq!(result[0], r0);
+        assert_eq!(result[1], r1_);
+        assert_eq!(result[2], r2);
+        assert_eq!(result[3], r3);
 
-        //R1 = DIV (I1 R3)
-        let div = inputs[1] / registre_initial[3];
-        assert_eq!(result[0], div);
-
-        //R0 = MUL (I0 R2)
-        let mul = inputs[0] * registre_initial[2];
-        assert_eq!(result[1], mul);
-
-        //R2 = EXP (I1 I2)
-        let exp = inputs[1].exp();
-        assert_eq!(result[2], exp);
-
-        // R3 = lN (R1 R2)
-        let ln = div.ln();
-        assert_eq!(result[3], ln);
-
-        // R1 = add (R0+I3)
-        let add = mul + inputs[3];
-        assert_eq!(result[4], add); //[12.0, 23.2, 8.02, 13.9]*/
+        
     }
 }
