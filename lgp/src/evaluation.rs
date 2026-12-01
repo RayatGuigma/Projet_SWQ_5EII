@@ -7,7 +7,7 @@ use env::{Environment, cartpole::CartPole, pcgrng::PCGRng};
 
 /// eval d'un episode
 ///
-pub fn evaluate_episode(program: u64, env: &mut CartPole, max_steps: usize) -> f32 {
+pub fn evaluate_episode(program: u64, env: &mut CartPole) -> f32 {
     let instructions = decode_instruction_64b(program);
     let mut score = 0.0;
     let mut registre = [0.0; 4];
@@ -15,7 +15,7 @@ pub fn evaluate_episode(program: u64, env: &mut CartPole, max_steps: usize) -> f
     let mut rng = PCGRng::seed(0);
     let mut state = env.reset(&mut rng); //retourn l'etat
 
-    for _ in 0..max_steps {
+    loop {
         //les registe a zero de base ?
         let registers = execute_programme_64b(&instructions, &mut registre, &state); // tab de 5 pour chaq prog
 
